@@ -1,0 +1,214 @@
+{% import "_brand.j2" as b %}
+{% set C = m.company %}{% set S = m.settings %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ S['Brand Name'] }} – {{ C['Headline'] }}</title>
+<meta name="description" content="{{ C['Overview'] | striptags | truncate(155) }}">
+<meta property="og:title" content="{{ S['Brand Name'] }}">
+<meta property="og:description" content="{{ C['Tagline'] }}">
+{% if not m.cover.placeholder %}<meta property="og:image" content="{{ m.cover.src }}">{% endif %}
+<style>{{ fonts }}
+{{ b.theme_vars(m) }}</style>
+<link rel="stylesheet" href="assets/css/site.css">
+{% if S['Show Map on Website']|lower == 'yes' %}<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">{% endif %}
+</head>
+<body>
+{% if m.draft %}<div class="draft-bar">DRAFT – SAMPLE CONTENT · not for distribution</div>{% endif %}
+
+<nav class="nav" id="top">
+  <a href="#top" class="nav-brand">{{ b.wordmark(m, false, 'sm') }}</a>
+  <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#capabilities">Capabilities</a></li>
+    <li><a href="#credentials">Credentials</a></li>
+    <li><a href="#projects">Projects</a></li>
+    {% if m.team %}<li><a href="#team">Team</a></li>{% endif %}
+    <li><a href="#contact" class="btn btn-sm">Contact</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg">{{ b.img(m.cover, '') }}</div>
+  <div class="hero-inner wrap">
+    <p class="eyebrow light">{{ C['Service Area'] }}</p>
+    <h1>{{ C['Headline'] }}</h1>
+    <p class="hero-tag">{{ C['Tagline'] }}</p>
+    <div class="hero-ctas">
+      <a href="#projects" class="btn">View our work</a>
+      {% for d in downloads[:2] %}<a href="{{ d.href }}" class="btn btn-ghost" download>↓ {{ d.label }}</a>{% endfor %}
+    </div>
+  </div>
+</header>
+
+{% if m.glance %}
+<section class="stats">
+  <div class="wrap stats-grid n{{ m.glance|length }}">
+  {% for g in m.glance %}
+    <div class="stat"><span class="stat-v" data-count="{{ g['Value'] }}">{{ g['Value'] }}</span><span class="stat-l">{{ g['Label'] }}</span></div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="about">
+  <div class="wrap two-col">
+    <div>
+      <p class="eyebrow">Who we are</p>
+      <h2>{{ S['Brand Name'] }}</h2>
+      <p class="lead">{{ C['Overview'] | nl2br }}</p>
+      {% if C['Mission'] %}<blockquote class="mission">{{ C['Mission'] }}</blockquote>{% endif %}
+    </div>
+    <div class="diff-list">
+    {% for d in m.diffs %}
+      <div class="diff reveal"><h3>{{ d['Title'] }}</h3><p>{{ d['Description'] }}</p></div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="capabilities">
+  <div class="wrap">
+    <p class="eyebrow">Capabilities</p>
+    <h2>What we build</h2>
+    <div class="svc-grid">
+    {% for s in m.services %}
+      <div class="svc reveal">
+        <div class="svc-icon">{{ s.icon_svg }}</div>
+        <h3>{{ s['Service'] }}</h3>
+        <p>{{ s['Description'] }}</p>
+        {% if s['Delivery'] %}<span class="tag">{{ s['Delivery'] }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="credentials">
+  <div class="wrap">
+    <p class="eyebrow">For contracting officers &amp; reviewers</p>
+    <h2>Credentials at a glance</h2>
+    <div class="cred-grid">
+      <div class="cred-card">
+        <h3>Company data</h3>
+        <dl class="kv">
+          <div><dt>Legal name</dt><dd>{{ C['Legal Name'] }}</dd></div>
+          {% for c in m.creds %}
+          <div><dt>{{ c['Field'] }}</dt><dd><span>{{ c['Value'] }}</span>{% if c['Field'] in ('UEI (SAM.gov)', 'CAGE Code') %}<button class="copy" data-copy="{{ c['Value'] }}" title="Copy">Copy</button>{% endif %}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+      {% if m.naics %}
+      <div class="cred-card">
+        <h3>NAICS codes <button class="copy" data-copy="{{ m.naics | map(attribute='Code') | join(', ') }}">Copy all</button></h3>
+        <ul class="naics">
+        {% for n in m.naics %}<li><b>{{ n['Code'] }}</b><span>{{ n['Title'] }}{% if n['Primary']|lower == 'yes' %} <em>Primary</em>{% endif %}</span></li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="cred-card downloads">
+        <h3>Downloads</h3>
+        {% for d in downloads %}
+          <a class="dl" href="{{ d.href }}" download><span>{{ d.label }}</span><small>PDF · {{ d.pages }} page{{ 's' if d.pages != 1 }}</small></a>
+        {% else %}<p class="muted">PDFs are generated when the site is published.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="proj-head">
+      <div><p class="eyebrow">Project experience</p><h2>Our work</h2></div>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <input type="search" id="q" placeholder="Search projects…" aria-label="Search projects">
+        <select id="f-type" aria-label="Client type"><option value="">All clients</option>{% for f in filters.client_type %}<option>{{ f }}</option>{% endfor %}</select>
+        <select id="f-sector" aria-label="Sector"><option value="">All sectors</option>{% for f in filters.sector %}<option>{{ f }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    {% if S['Show Map on Website']|lower == 'yes' %}<div id="map" class="map" aria-label="Project map"></div>{% endif %}
+    <p class="count" id="count"></p>
+    <div class="proj-grid" id="proj-grid"></div>
+    <p class="note" id="prior-note" hidden>Projects labeled “Key personnel” were performed by {{ S['Brand Name'] }} leadership while at another firm.</p>
+  </div>
+</section>
+
+{% if m.team %}
+<section class="section alt" id="team">
+  <div class="wrap">
+    <p class="eyebrow">Our team</p>
+    <h2>Leadership</h2>
+    <div class="team-grid">
+    {% for t in m.team %}
+      <div class="member reveal">
+        <div class="avatar">{% if t.photo %}{{ b.img(t.photo, t['Name']) }}{% else %}<span>{{ t.initials }}</span>{% endif %}</div>
+        <h3>{{ t['Name'] }}</h3>
+        <p class="role">{{ t['Title'] }}{% if t['Years Experience'] %} · {{ t['Years Experience'] }} yrs{% endif %}</p>
+        <p>{{ t['Bio'] }}</p>
+        {% if t.creds %}<p>{% for c in t.creds %}<span class="tag">{{ c }}</span>{% endfor %}</p>{% endif %}
+        {% if t['Email'] %}<a class="link" href="mailto:{{ t['Email'] }}">{{ t['Email'] }}</a>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if m.testimonials %}
+<section class="section quotes">
+  <div class="wrap">
+    {% for t in m.testimonials %}
+    <figure class="quote reveal"><blockquote>“{{ t['Quote'] }}”</blockquote>
+      <figcaption><b>{{ t['Name'] }}</b>{% if t['Title'] %}, {{ t['Title'] }}{% endif %}{% if t['Organization'] %} · {{ t['Organization'] }}{% endif %}</figcaption></figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if m.clients %}
+<section class="clients">
+  <div class="wrap"><span class="eyebrow">Who we work with</span>
+  {% for c in m.clients %}{% if c.logo %}{{ b.img(c.logo, c['Name'], 'client-logo') }}{% else %}<span class="chip">{{ c['Name'] }}</span>{% endif %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section dark contact" id="contact">
+  <div class="wrap two-col">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h2>{{ C['Tagline'] or 'Let’s build.' }}</h2>
+      <p class="lead light">Tell us about your project, solicitation or bid package.</p>
+      <a class="btn" href="mailto:{{ C['Main Email'] }}?subject={{ ('Project inquiry – ' ~ S['Brand Name']) | urlencode }}">Email us</a>
+    </div>
+    <div class="contact-cards">
+      <div><p class="eyebrow">Point of contact</p><p><b>{{ C['Primary Contact Name'] }}</b><br>{{ C['Primary Contact Title'] }}<br><a href="tel:{{ C['Primary Contact Phone'] }}">{{ C['Primary Contact Phone'] }}</a><br><a href="mailto:{{ C['Primary Contact Email'] }}">{{ C['Primary Contact Email'] }}</a></p></div>
+      <div><p class="eyebrow">Office</p><p>{% if C['Street Address'] %}{{ C['Street Address'] }}<br>{% endif %}{{ C['City / State / ZIP'] }}<br><a href="tel:{{ C['Main Phone'] }}">{{ C['Main Phone'] }}</a><br><a href="mailto:{{ C['Main Email'] }}">{{ C['Main Email'] }}</a></p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    {{ b.wordmark(m, true, 'sm') }}
+    <span>© {{ m.year }} {{ C['Legal Name'] | replace('[confirm legal entity name, e.g. LLC]','') }}</span>
+    <span class="muted">Updated {{ m.built[:10] }}</span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>window.PROJECTS = {{ projects_json }};</script>
+{% if S['Show Map on Website']|lower == 'yes' %}<script src="assets/vendor/leaflet/leaflet.js"></script>{% endif %}
+<script src="assets/js/site.js"></script>
+</body>
+</html>

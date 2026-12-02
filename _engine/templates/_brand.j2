@@ -1,0 +1,30 @@
+{# Shared brand pieces for print and web #}
+{% macro theme_vars(m) -%}
+:root{
+  --dark: {{ m.theme.dark }};
+  --accent: {{ m.theme.accent }};
+  --secondary: {{ m.theme.secondary }};
+  --paper: {{ m.theme.paper }};
+  --font-head: '{{ m.theme.heading_font }}', 'Arial Narrow', Impact, sans-serif;
+  --font-body: '{{ m.theme.body_font }}', 'Helvetica Neue', Arial, sans-serif;
+}
+{%- endmacro %}
+
+{% macro wordmark(m, dark_bg=false, size='') -%}
+{% set lg = m.logo_dark if (dark_bg and m.logo_dark) else m.logo %}
+{% if lg %}
+<img class="logo-img {{ size }}" src="{{ lg.src }}" alt="{{ m.settings['Brand Name'] }}">
+{% else %}
+<span class="wordmark {{ size }} {{ 'on-dark' if dark_bg }}">
+  <span class="wm-mark" aria-hidden="true"></span>
+  <span class="wm-text">
+    <span class="wm-1">{{ m.settings['Wordmark Line 1'] or m.settings['Brand Name'] }}</span>
+    {% if m.settings['Wordmark Line 2'] %}<span class="wm-2">{{ m.settings['Wordmark Line 2'] }}</span>{% endif %}
+  </span>
+</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro img(i, alt='', cls='') -%}
+<img class="{{ cls }} {{ 'is-ph' if i.placeholder }}" src="{{ i.src }}" alt="{{ alt }}" loading="lazy">
+{%- endmacro %}

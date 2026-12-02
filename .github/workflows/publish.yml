@@ -1,0 +1,63 @@
+name: Publish brochure (website + PDFs)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "archive/**"
+      - "README.md"
+  workflow_dispatch:   # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write      # lets the job save the dated archive folder back to the repository
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: _engine/requirements.txt
+
+      - name: Install
+        run: |
+          pip install -r _engine/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Build website + PDFs from brochure_data.xlsx
+        run: python _engine/build.py --archive
+
+      - name: Save archive copy to the repository
+        run: |
+          git config user.name "brochure-bot"
+          git config user.email "brochure-bot@users.noreply.github.com"
+          git add archive
+          git commit -m "Archive publish $(TZ=America/Denver date '+%Y-%m-%d %H:%M')" || echo "nothing to archive"
+          git pull --rebase origin main
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _engine/_output/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

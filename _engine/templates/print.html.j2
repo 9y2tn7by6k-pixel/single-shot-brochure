@@ -1,0 +1,366 @@
+{% import "_brand.j2" as b %}
+{% set C = m.company %}{% set S = m.settings %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ S['Brand Name'] }} – {{ ed.title }}</title>
+<style>{{ fonts }}
+{{ b.theme_vars(m) }}</style>
+<link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body class="{{ 'is-draft' if m.draft }}">
+
+{% macro header(pg) -%}
+<header class="run-head">
+  {{ b.wordmark(m, false, 'sm') }}
+  <span class="run-section">{{ pg.section }}</span>
+</header>
+{%- endmacro %}
+
+{% macro footer(pg) -%}
+<footer class="run-foot">
+  <span>{{ S['Brand Name'] }} · {{ ed.title }}</span>
+  {% if S['Footer Note'] %}<span class="foot-note">{{ S['Footer Note'] }}</span>{% endif %}
+  <span>{% if S['Website URL'] %}{{ S['Website URL'] | replace('https://','') | replace('http://','') }} · {% endif %}<b>{{ '%02d' % pg.num }}</b></span>
+</footer>
+{%- endmacro %}
+
+{% macro draft() -%}{% if m.draft %}<div class="draft-stamp">DRAFT – SAMPLE CONTENT</div>{% endif %}{%- endmacro %}
+
+{% macro facts(p) -%}
+<dl class="facts">
+  {% if p.client %}<div><dt>Owner</dt><dd>{{ p.client }}</dd></div>{% endif %}
+  {% if p.location %}<div><dt>Location</dt><dd>{{ p.location }}</dd></div>{% endif %}
+  {% if p.role %}<div><dt>Our Role</dt><dd>{{ p.role }}</dd></div>{% endif %}
+  {% if p.prior_firm and p.performed_by %}<div><dt>Performed By</dt><dd>{{ p.performed_by }}</dd></div>{% endif %}
+  {% if p.delivery %}<div><dt>Delivery</dt><dd>{{ p.delivery }}</dd></div>{% endif %}
+  {% if p.year %}<div><dt>Completed</dt><dd>{{ p.year }}</dd></div>{% endif %}
+  {% if p.value %}<div><dt>Contract Value</dt><dd>{{ p.value }}</dd></div>{% endif %}
+  {% if p.size %}<div><dt>Size</dt><dd>{{ p.size }}</dd></div>{% endif %}
+</dl>
+{%- endmacro %}
+
+{% for pg in pages %}
+
+{# ============================== COVER ============================== #}
+{% if pg.type == 'cover' %}
+<section class="page cover" id="{{ pg.anchor }}">
+  <div class="cover-photo">{{ b.img(m.cover, 'Cover photo') }}</div>
+  <div class="cover-panel">
+    <div class="cover-rule"></div>
+    {{ b.wordmark(m, true, 'xl') }}
+    <h1 class="cover-title">{{ ed.title }}</h1>
+    {% if ed.subtitle %}<p class="cover-sub">{{ ed.subtitle }}</p>{% endif %}
+    <div class="cover-foot">
+      <div>
+        {% if C['Primary Contact Name'] %}<b>{{ C['Primary Contact Name'] }}</b>{% if C['Primary Contact Title'] %}, {{ C['Primary Contact Title'] }}{% endif %}<br>{% endif %}
+        {{ C['Primary Contact Phone'] }}{% if C['Primary Contact Email'] %} · {{ C['Primary Contact Email'] }}{% endif %}
+      </div>
+      <div class="cover-date">{{ S['Edition Date'] }}</div>
+    </div>
+  </div>
+  {{ draft() }}
+</section>
+
+{# ============================== INTRO ============================== #}
+{% elif pg.type == 'intro' %}
+<section class="page interior intro" id="{{ pg.anchor }}">
+  {{ header(pg) }}
+  <div class="intro-grid">
+    <div class="intro-main" data-fit="Company > Overview / Headline">
+      <p class="eyebrow">{{ pg.section }}</p>
+      <h2 class="h-xl">{{ C['Headline'] }}</h2>
+      <p class="lead">{{ C['Overview'] | nl2br }}</p>
+      {% if C['Mission'] %}<blockquote class="mission">{{ C['Mission'] }}</blockquote>{% endif %}
+    </div>
+    <aside class="toc">
+      <p class="eyebrow">Contents</p>
+      <ol>
+      {% for t in toc %}{% if t.num != pg.num %}
+        <li><a href="#{{ t.anchor }}"><span>{{ t.title }}</span><b>{{ '%02d' % t.num }}</b></a></li>
+      {% endif %}{% endfor %}
+      </ol>
+      {% if C['Service Area'] %}
+      <p class="eyebrow mt">Service Area</p>
+      <p class="small">{{ C['Service Area'] }}</p>
+      {% endif %}
+    </aside>
+  </div>
+  {% if m.glance %}
+  <div class="glance glance-{{ m.glance|length }}">
+    {% for g in m.glance[:4] %}
+    <div class="stat"><span class="stat-v">{{ g['Value'] }}</span><span class="stat-l">{{ g['Label'] }}</span></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if m.diffs %}
+  <div class="diffs" data-fit="Differentiators">
+    <p class="eyebrow">Why {{ S['Wordmark Line 1'] | title if S['Wordmark Line 1'] else 'Us' }}</p>
+    <div class="diff-grid">
+    {% for d in m.diffs[:4] %}
+      <div class="diff"><h3>{{ d['Title'] }}</h3><p>{{ d['Description'] }}</p></div>
+    {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== CAPABILITY / CREDENTIALS ============================== #}
+{% elif pg.type == 'capability' %}
+<section class="page interior capability" id="{{ pg.anchor }}">
+  {{ header(pg) }}
+  <p class="eyebrow">{{ pg.section }}</p>
+  <h2 class="h-xl">Ready for public work</h2>
+  <p class="lead narrow">Registration, ownership and qualification data for contracting officers and public-works reviewers.</p>
+  <div class="cap-grid">
+    <div class="cap-card dark" data-fit="Credentials">
+      <h3>Company Data</h3>
+      <dl class="kv">
+        <div><dt>Legal Name</dt><dd>{{ C['Legal Name'] }}</dd></div>
+        {% for c in m.creds %}<div><dt>{{ c['Field'] }}</dt><dd>{{ c['Value'] }}</dd></div>{% endfor %}
+        {% if C['Year Founded'] %}<div><dt>Founded</dt><dd>{{ C['Year Founded'] }}</dd></div>{% endif %}
+        {% if C['Service Area'] %}<div><dt>Service Area</dt><dd>{{ C['Service Area'] }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    <div class="cap-side">
+      {% if m.naics %}
+      <div class="cap-card" data-fit="NAICS">
+        <h3>NAICS Codes</h3>
+        <ul class="naics">
+        {% for n in m.naics %}<li><b>{{ n['Code'] }}</b><span>{{ n['Title'] }}{% if n['Primary']|lower == 'yes' %} <em>Primary</em>{% endif %}</span></li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="cap-card accent">
+        <h3>Point of Contact</h3>
+        <p><b>{{ C['Primary Contact Name'] }}</b><br>{{ C['Primary Contact Title'] }}<br>{{ C['Primary Contact Phone'] }}<br>{{ C['Primary Contact Email'] }}</p>
+        <p class="small">{{ C['Street Address'] }}{% if C['Street Address'] %}<br>{% endif %}{{ C['City / State / ZIP'] }}</p>
+      </div>
+    </div>
+  </div>
+  {% set methods = m.projects | map(attribute='delivery') | reject('equalto','') | unique | list %}
+  {% if methods %}
+  <div class="band">
+    <span class="eyebrow">Delivery methods</span>
+    {% for s in methods %}<span class="chip">{{ s }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== SERVICES ============================== #}
+{% elif pg.type == 'services' %}
+<section class="page interior services" id="{{ pg.anchor }}">
+  {{ header(pg) }}
+  <p class="eyebrow">{{ pg.section }}</p>
+  <h2 class="h-xl">What we build</h2>
+  <div class="svc-grid n{{ m.services|length if m.services|length <= 8 else 8 }}" data-fit="Services">
+    {% for s in m.services[:8] %}
+    <div class="svc">
+      <div class="svc-icon">{{ s.icon_svg }}</div>
+      <h3>{{ s['Service'] }}</h3>
+      <p>{{ s['Description'] }}</p>
+      {% if s['Delivery'] %}<span class="tag">{{ s['Delivery'] }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% set sectors = m.projects | map(attribute='client_type') | reject('equalto','') | unique | list %}
+  {% if sectors %}
+  <div class="band">
+    <span class="eyebrow">Clients served</span>
+    {% for s in sectors %}<span class="chip">{{ s }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== FEATURED PROJECT ============================== #}
+{% elif pg.type == 'project' %}
+{% set p = pg.project %}
+<section class="page interior project {{ 'no-strip' if not (p.gallery or (p.before and p.after)) }}" id="{{ pg.anchor }}">
+  <div class="proj-hero">{{ b.img(p.hero, p.name) }}
+    <div class="proj-hero-tag">{{ pg.section }}</div>
+  </div>
+  <div class="proj-body">
+    <div class="proj-main" data-fit="Projects > {{ p.id }} (Summary / Scope / Highlights)">
+      <p class="eyebrow">{{ [p.client_type, p.sector] | reject('equalto','') | join(' · ') }}</p>
+      <h2 class="h-lg">{{ p.name }}</h2>
+      <p class="lead">{{ p.summary }}</p>
+      {% if p.scope %}<h4>Scope</h4><ul class="ticks">{% for s in p.scope %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if p.highlights %}<h4>Results</h4><ul class="ticks accent">{% for s in p.highlights %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <aside class="proj-side" data-fit="Projects > {{ p.id }} (facts)">
+      {{ facts(p) }}
+      {% if p.reference %}
+      <div class="ref"><span class="eyebrow">Reference</span>
+        <p><b>{{ p.reference.name }}</b><br>{{ p.reference.title }}<br>{{ p.reference.contact }}</p></div>
+      {% endif %}
+    </aside>
+  </div>
+  {% set extras = [] %}
+  {% if p.before and p.after %}
+  <div class="proj-strip ba n{{ 3 if p.gallery else 2 }}">
+    <figure>{{ b.img(p.before, 'Before') }}<figcaption>Before</figcaption></figure>
+    <figure>{{ b.img(p.after, 'After') }}<figcaption>After</figcaption></figure>
+    {% if p.gallery %}<figure>{{ b.img(p.gallery[0], p.name) }}</figure>{% endif %}
+  </div>
+  {% elif p.gallery %}
+  <div class="proj-strip n{{ [p.gallery|length, 3]|min }}">
+    {% for g in p.gallery[:3] %}<figure>{{ b.img(g, p.name) }}</figure>{% endfor %}
+  </div>
+  {% endif %}
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== PROJECT LIST ============================== #}
+{% elif pg.type == 'projectlist' %}
+<section class="page interior plist" id="{{ pg.anchor }}">
+  {{ header(pg) }}
+  {% if pg.first %}
+  <p class="eyebrow">{{ pg.section }}</p>
+  <h2 class="h-xl">Project experience</h2>
+  {% else %}<p class="eyebrow">{{ pg.section }} (continued)</p>{% endif %}
+  <table class="ptable" data-fit="Projects list">
+    <thead><tr><th>Project</th><th>Owner</th><th>Type</th><th>Role</th><th>Year</th><th class="r">Value</th></tr></thead>
+    <tbody>
+    {% for p in pg.rows %}
+      <tr>
+        <td><b>{{ p.name }}</b><span class="sub">{{ p.location }}{% if p.sector %} · {{ p.sector }}{% endif %}</span></td>
+        <td>{{ p.client }}</td><td>{{ p.client_type }}</td>
+        <td>{{ p.role }}{% if p.prior_firm %}<span class="sub">{{ p.performed_by }}</span>{% endif %}</td>
+        <td>{{ p.year }}</td><td class="r">{{ p.value }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if m.projects | selectattr('prior_firm') | list %}
+  <p class="note">Projects marked "Key Personnel (prior firm)" were performed by {{ S['Brand Name'] }} leadership while employed by another company.</p>
+  {% endif %}
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== TEAM ============================== #}
+{% elif pg.type == 'team' %}
+<section class="page interior team" id="{{ pg.anchor }}">
+  {{ header(pg) }}
+  <p class="eyebrow">{{ pg.section }}</p>
+  {% if pg.first %}<h2 class="h-xl">Leadership</h2>{% endif %}
+  <div class="team-grid" data-fit="Team">
+  {% for t in pg.members %}
+    <div class="member">
+      <div class="avatar">{% if t.photo %}{{ b.img(t.photo, t['Name']) }}{% else %}<span>{{ t.initials }}</span>{% endif %}</div>
+      <div>
+        <h3>{{ t['Name'] }}</h3>
+        <p class="role">{{ t['Title'] }}{% if t['Years Experience'] %} · {{ t['Years Experience'] }} yrs experience{% endif %}</p>
+        <p>{{ t['Bio'] }}</p>
+        {% if t.creds %}<p class="creds">{% for c in t.creds %}<span class="tag">{{ c }}</span>{% endfor %}</p>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== TESTIMONIALS ============================== #}
+{% elif pg.type == 'testimonials' %}
+<section class="page interior quotes" id="{{ pg.anchor }}">
+  {{ header(pg) }}
+  <p class="eyebrow">{{ pg.section }}</p>
+  <div class="quote-list" data-fit="Testimonials">
+  {% for t in m.testimonials[:4] %}
+    <figure class="quote"><blockquote>“{{ t['Quote'] }}”</blockquote>
+      <figcaption><b>{{ t['Name'] }}</b>{% if t['Title'] %}, {{ t['Title'] }}{% endif %}{% if t['Organization'] %} · {{ t['Organization'] }}{% endif %}</figcaption></figure>
+  {% endfor %}
+  </div>
+  {{ footer(pg) }}{{ draft() }}
+</section>
+
+{# ============================== BACK ============================== #}
+{% elif pg.type == 'back' %}
+<section class="page back" id="{{ pg.anchor }}">
+  <div class="back-inner">
+    {{ b.wordmark(m, true, 'xl') }}
+    <h2 class="back-cta">{{ C['Tagline'] or "Let’s build." }}</h2>
+    <div class="back-contact">
+      <div>
+        <p class="eyebrow">Contact</p>
+        <p><b>{{ C['Primary Contact Name'] }}</b><br>{{ C['Primary Contact Title'] }}</p>
+        <p>{{ C['Primary Contact Phone'] }}<br>{{ C['Primary Contact Email'] }}</p>
+      </div>
+      <div>
+        <p class="eyebrow">Office</p>
+        <p>{% if C['Street Address'] %}{{ C['Street Address'] }}<br>{% endif %}{{ C['City / State / ZIP'] }}</p>
+        <p>{{ C['Main Phone'] }}<br>{{ C['Main Email'] }}</p>
+        {% if S['Website URL'] %}<p><b>{{ S['Website URL'] | replace('https://','') }}</b></p>{% endif %}
+      </div>
+      {% if m.cred.get('UEI (SAM.gov)') or m.cred.get('CAGE Code') %}
+      <div>
+        <p class="eyebrow">Registration</p>
+        <p>{% if m.cred.get('UEI (SAM.gov)') %}UEI {{ m.cred['UEI (SAM.gov)'] }}<br>{% endif %}{% if m.cred.get('CAGE Code') %}CAGE {{ m.cred['CAGE Code'] }}{% endif %}</p>
+      </div>
+      {% endif %}
+    </div>
+    {% if m.clients %}
+    <div class="back-clients"><p class="eyebrow">Who we work with</p>
+      {% for c in m.clients %}{% if c.logo %}{{ b.img(c.logo, c['Name'], 'client-logo') }}{% else %}<span class="chip on-dark">{{ c['Name'] }}</span>{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {{ draft() }}
+</section>
+
+{# ============================== 1-PAGE CAPABILITY STATEMENT ============================== #}
+{% elif pg.type == 'capstatement' %}
+<section class="page capstmt" id="{{ pg.anchor }}">
+  <header class="cs-head">
+    {{ b.wordmark(m, true, 'lg') }}
+    <div class="cs-title"><span>{{ ed.title }}</span><small>{{ S['Edition Date'] }}</small></div>
+  </header>
+  <div class="cs-body">
+    <div class="cs-main" data-fit="Capability statement – main column">
+      <h3 class="cs-h">Company Overview</h3>
+      <p>{{ C['Overview'] }}</p>
+      <h3 class="cs-h">Core Competencies</h3>
+      <ul class="cs-svc">
+        {% for s in m.services %}<li>{{ s.icon_svg }}<div><b>{{ s['Service'] }}</b><span>{{ s['Description'] }}</span></div></li>{% endfor %}
+      </ul>
+      {% if m.diffs %}
+      <h3 class="cs-h">Differentiators</h3>
+      <ul class="ticks">{% for d in m.diffs %}<li><b>{{ d['Title'] }}.</b> {{ d['Description'] }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if pg.projects %}
+      <h3 class="cs-h">Past Performance</h3>
+      <div class="cs-pp">
+      {% for p in pg.projects %}
+        <div class="cs-proj">
+          <b>{{ p.name }}</b>
+          <span>{{ p.client }}{% if p.location %} · {{ p.location }}{% endif %}{% if p.year %} · {{ p.year }}{% endif %}{% if p.value %} · {{ p.value }}{% endif %}</span>
+          <span class="muted">{{ p.role }}{% if p.prior_firm %} – {{ p.performed_by }}{% endif %}</span>
+        </div>
+      {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <aside class="cs-side" data-fit="Capability statement – sidebar">
+      <h3 class="cs-h">Company Data</h3>
+      <dl class="kv tight">
+        <div><dt>Legal Name</dt><dd>{{ C['Legal Name'] }}</dd></div>
+        {% for c in m.creds %}<div><dt>{{ c['Field'] }}</dt><dd>{{ c['Value'] }}</dd></div>{% endfor %}
+      </dl>
+      {% if m.naics %}
+      <h3 class="cs-h">NAICS</h3>
+      <ul class="naics tight">{% for n in m.naics %}<li><b>{{ n['Code'] }}</b><span>{{ n['Title'] }}</span></li>{% endfor %}</ul>
+      {% endif %}
+      <h3 class="cs-h">Contact</h3>
+      <p><b>{{ C['Primary Contact Name'] }}</b><br>{{ C['Primary Contact Title'] }}<br>{{ C['Primary Contact Phone'] }}<br>{{ C['Primary Contact Email'] }}<br>{{ C['City / State / ZIP'] }}{% if S['Website URL'] %}<br>{{ S['Website URL'] | replace('https://','') }}{% endif %}</p>
+    </aside>
+  </div>
+  {{ draft() }}
+</section>
+{% endif %}
+
+{% endfor %}
+</body>
+</html>

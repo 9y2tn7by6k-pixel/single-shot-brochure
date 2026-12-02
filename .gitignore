@@ -1,0 +1,5 @@
+_engine/_output/
+__pycache__/
+.DS_Store
+~$*
+.~lock*

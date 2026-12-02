@@ -1,0 +1,11 @@
+Drop photos here. They are matched by file name automatically (any of .jpg .png .heic .webp .svg):
+
+  cover.jpg                         cover of the PDF + website banner
+  logo.png  (or logo.svg)           your logo;  logo-white.png = version for dark backgrounds
+  P001-hero.jpg                     main photo for project P001 (ID from the Projects tab)
+  P001-1.jpg, P001-2.jpg, ...       extra photos for P001
+  P001-before.jpg + P001-after.jpg  before/after slider for P001
+  jane-doe.jpg                      headshot for team member "Jane Doe" (lowercase, dashes)
+
+Full-page photos: at least 2000 px wide. Resizing is automatic.
+Unused or misnamed photos are listed in the build report.
