@@ -525,6 +525,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-pdf", action="store_true", help="skip PDF generation")
     ap.add_argument("--archive", action="store_true", help="save dated copy of workbook + PDFs in archive/")
+    ap.add_argument("--preview", action="store_true", help="copy PDFs + website into preview/ (local review, not published)")
     args = ap.parse_args()
 
     if DIST.exists():
@@ -591,10 +592,26 @@ def main():
             shutil.copy2(pdf, dest / pdf.name)
         print("Archived to", dest.relative_to(ROOT))
 
+    # ---- Local preview ------------------------------------------------------
+    if args.preview:
+        pv = ROOT / "preview"
+        if pv.exists():
+            shutil.rmtree(pv)
+        shutil.copytree(DIST, pv / "website")
+        for pdf in (DIST / "downloads").glob("*.pdf"):
+            shutil.copy2(pdf, pv / pdf.name)
+        (pv / "README.txt").write_text(
+            f"Preview built {model['built']} from brochure_data.xlsx – NOT published.\n"
+            "PDFs: open directly.  Website: open website/index.html in a browser (map needs internet).\n"
+            "This folder is replaced by every preview and is never uploaded to GitHub.\n")
+        print("Preview written to", pv.relative_to(ROOT))
+
     # ---- Report -----------------------------------------------------------
     report = [f"Build {model['built']}", f"Projects published: {len(model['projects'])}",
               f"Draft mode: {'ON' if model['draft'] else 'off'}", f"Warnings: {len(WARNINGS)}", ""] + [f"- {w}" for w in WARNINGS]
     (OUTPUT / "report.txt").write_text("\n".join(report))
+    if args.preview:
+        shutil.copy2(OUTPUT / "report.txt", ROOT / "preview" / "build-report.txt")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as f:
