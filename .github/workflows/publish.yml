@@ -37,14 +37,11 @@ jobs:
       - name: Build website + PDFs from brochure_data.xlsx
         run: python _engine/build.py --archive
 
-      - name: Save archive copy to the repository
-        run: |
-          git config user.name "brochure-bot"
-          git config user.email "brochure-bot@users.noreply.github.com"
-          git add archive
-          git commit -m "Archive publish $(TZ=America/Denver date '+%Y-%m-%d %H:%M')" || echo "nothing to archive"
-          git pull --rebase origin main
-          git push
+      - name: Keep this publish's archive folder for after deployment
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive
+          path: archive/
 
       - uses: actions/configure-pages@v5
 
@@ -61,3 +58,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  archive:
+    # Runs only after the site deployed successfully
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive
+          path: archive/
+      - name: Save dated archive folder to the repository
+        run: |
+          git config user.name "brochure-bot"
+          git config user.email "brochure-bot@users.noreply.github.com"
+          git add archive
+          git commit -m "Archive publish $(TZ=America/Denver date '+%Y-%m-%d %H:%M')" || echo "nothing to archive"
+          git pull --rebase origin main
+          git push
